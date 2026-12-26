@@ -1,13 +1,13 @@
-/* MAXM86161 driver. Register addresses cross-checked against two open-source drivers;
- * see hardware/SOURCES.md for what still needs checking against the datasheet.
+/* MAXM86161 driver. Checked against the datasheet, 19-100523 Rev 1; see hardware/SOURCES.md.
  * SPDX-License-Identifier: Apache-2.0 */
 #include "ppg.h"
+#include "fifo.h"
 #include <errno.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/kernel.h>
 
 #define ADDR 0x62
-enum { STATUS1 = 0x00, FIFO_WR = 0x04, FIFO_RD = 0x05, OVF = 0x06, FIFO_COUNT = 0x07, FIFO_DATA = 0x08,
+enum { STATUS1 = 0x00, STATUS2 = 0x01, FIFO_WR = 0x04, FIFO_RD = 0x05, OVF = 0x06, FIFO_COUNT = 0x07, FIFO_DATA = 0x08,
        FIFO_CFG1 = 0x09, FIFO_CFG2 = 0x0A, SYSTEM = 0x0D, PPG_CFG1 = 0x11, PPG_CFG2 = 0x12, PPG_CFG3 = 0x13,
        PD_BIAS = 0x15, LED_SEQ1 = 0x20, LED_SEQ2 = 0x21, LED_SEQ3 = 0x22, LED1_PA = 0x23, LED2_PA = 0x24,
        LED3_PA = 0x25, LED_RANGE = 0x2A, PART_ID = 0xFF };
@@ -40,24 +40,26 @@ int ppg_set_current(uint8_t pa)
 
 int ppg_set_mode(enum ppg_mode m)
 {
-	int e = wr(SYSTEM, 0x02); /* shut down while changing settings */
+	int e = wr(SYSTEM, 0x0A); /* shut down while changing settings */
+	uint8_t st[2];
 
 	mode = m;
 	if (e || m == PPG_OFF) {
 		return e;
 	}
+	e = i2c_burst_read(bus, ADDR, STATUS1, st, sizeof(st)); /* clears old interrupts */
 	const uint8_t cfg[][2] = {
 		{ PPG_CFG1, 0x0F },           /* ambient cancellation on, widest ADC range, 117 us pulses */
 		{ PPG_CFG2, 0x01 << 3 },      /* 50 samples/s, no averaging */
 		{ PPG_CFG3, 0xC0 },           /* longest LED settling time */
-		{ PD_BIAS, 0x40 },
-		{ LED_RANGE, 0x00 },          /* lowest current range */
+		{ PD_BIAS, 0x01 },            /* photodiode up to 65 pF */
+		{ LED_RANGE, 0x00 },          /* 31 mA full scale */
 		{ LED1_PA, green_pa }, { LED2_PA, 0x30 }, { LED3_PA, 0x30 },
 		{ LED_SEQ1, m == PPG_GREEN ? SEQ_GREEN : SEQ_RED | SEQ_IR << 4 },
 		{ LED_SEQ2, SEQ_NONE }, { LED_SEQ3, SEQ_NONE },
 		{ FIFO_CFG1, 0x0F },
 		{ FIFO_CFG2, 0x10 | 0x02 },   /* flush; overwrite oldest when full */
-		{ SYSTEM, 0x04 },             /* run, low-power between samples */
+		{ SYSTEM, 0x0C },             /* run, single channel, low-power between samples */
 	};
 
 	for (int i = 0; i < ARRAY_SIZE(cfg) && !e; i++) {
@@ -70,7 +72,7 @@ int ppg_read(uint32_t *a, uint32_t *ir, int max)
 {
 	static uint8_t buf[128 * 3];
 	uint8_t n = 0;
-	int per = mode == PPG_SPO2 ? 2 : 1, out = 0, e = i2c_reg_read_byte(bus, ADDR, FIFO_COUNT, &n);
+	int per = mode == PPG_SPO2 ? 2 : 1, e = i2c_reg_read_byte(bus, ADDR, FIFO_COUNT, &n);
 
 	if (e) {
 		return e;
@@ -84,17 +86,5 @@ int ppg_read(uint32_t *a, uint32_t *ir, int max)
 			return e;
 		}
 	}
-	for (int i = 0; i < words; i += per, out++) {
-		for (int j = 0; j < per; j++) {
-			const uint8_t *p = buf + (i + j) * 3;
-			uint32_t v = ((uint32_t)p[0] << 16 | p[1] << 8 | p[2]) & 0x7FFFF; /* 5-bit tag, 19-bit value */
-
-			if (j == 0) {
-				a[out] = v;
-			} else {
-				ir[out] = v;
-			}
-		}
-	}
-	return out;
+	return ppg_unpack(buf, words, per, a, ir);
 }

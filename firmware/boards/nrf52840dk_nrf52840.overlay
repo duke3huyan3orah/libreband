@@ -1,0 +1,53 @@
+/* Runs the band firmware on a Nordic nRF52840 DK with sensor breakouts.
+ * See docs/DEVKIT.md. SPDX-License-Identifier: Apache-2.0 */
+/ {
+	chosen {
+		zephyr,code-partition = &app_partition;
+	};
+
+	zephyr,user {
+		motor-gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;                          /* LED1 stands in for the motor */
+		charging-gpios = <&gpio0 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;      /* button 1 */
+		io-channels = <&adc 0>;
+	};
+};
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&flash0 {
+	partitions {
+		app_partition: partition@0 { label = "app"; reg = <0x0 0x80000>; };
+		log_partition: partition@80000 { label = "log"; reg = <0x80000 0x78000>; };
+		storage_partition: partition@f8000 { label = "storage"; reg = <0xf8000 0x8000>; };
+	};
+};
+
+&i2c0 { /* Arduino header: SDA P0.26, SCL P0.27 */
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	zephyr,concat-buf-size = <320>;
+	zephyr,flash-buf-max-size = <320>;
+
+	imu: bmi270@68 {
+		compatible = "bosch,bmi270";
+		reg = <0x68>;
+	};
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_2";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
+		zephyr,input-positive = <NRF_SAADC_VDDHDIV5>;
+		zephyr,resolution = <12>;
+	};
+};

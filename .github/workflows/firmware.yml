@@ -31,6 +31,11 @@ jobs:
           base=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$SDK
           curl -fsSL $base/zephyr-sdk-${SDK}_linux-x86_64_minimal.tar.xz | tar xJ -C "$HOME"
           "$HOME/zephyr-sdk-$SDK/setup.sh" -t arm-zephyr-eabi -c
-      - run: ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-$SDK" west build -b libreband firmware -d build -o=-k0
+      - name: Build for the band and for the development kit
+        run: |
+          export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-$SDK"
+          west build -b libreband firmware -d build -o=-k0
+          west build -b nrf52840dk/nrf52840 firmware -d build/devkit -o=-k0
+          cp build/zephyr/zephyr.hex libreband.hex; cp build/zephyr/zephyr.elf libreband.elf; cp build/devkit/zephyr/zephyr.hex devkit.hex
       - uses: actions/upload-artifact@v4
-        with: { name: firmware, path: "build/zephyr/zephyr.hex\nbuild/zephyr/zephyr.elf" }
+        with: { name: firmware, path: "libreband.hex\nlibreband.elf\ndevkit.hex" }

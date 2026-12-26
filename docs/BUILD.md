@@ -4,15 +4,13 @@ You need soldering experience for the battery and motor wires. Have the board fa
 
 ## Before you order
 
-1. Work through [the MAXM86161 checks](../hardware/SOURCES.md#check-these-before-ordering). A wrong assumption there means boards without heart rate.
+1. Do the [development-kit test](DEVKIT.md). It proves the sensing on shop-bought boards.
 2. Open the KiCad project and look it over, or ask someone who designs boards to.
 3. Order the smallest quantity, usually five boards with two assembled.
 
 ## Order
 
-**Board:** upload `hardware/fabrication/gerbers` (zipped). Choose 4 layers, 0.8 mm thick, ENIG finish, 0.2 mm minimum hole, 0.45 mm via. Tracks are at least 0.15 mm and gaps at least 0.12 mm.
-
-**Assembly:** both sides, with `bom.csv` and `placement.csv`. In the preview, check pin 1 and rotation of every chip, especially the two on the bottom. Assemblers use differing rotation conventions.
+Follow the [ordering guide](ORDER.md) for the board and its assembly.
 
 **Also buy:**
 
@@ -35,10 +33,10 @@ A damaged lithium cell can burn. Use only a protected cell, check polarity with 
 
 ## Flash
 
-Download `zephyr.hex` from the latest successful *firmware* run under the repository's Actions tab, then:
+Use [libreband.hex](../firmware/prebuilt/libreband.hex):
 
 ```sh
-nrfjprog --program zephyr.hex --chiperase --verify --reset
+nrfjprog --program libreband.hex --chiperase --verify --reset
 ```
 
 One buzz means both sensors answered. Three means the optical or motion sensor did not. Five means the storage failed.

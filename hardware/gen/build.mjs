@@ -128,6 +128,9 @@ const real = PARTS.filter(p => !FP[p.fp].bare), grp = {};
 real.forEach(p => (grp[[p.val, p.fp].join('|')] ??= []).push(p));
 const csv = rows => rows.map(r => r.map(c => /[",]/.test(c) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n') + '\n';
 writeFileSync(join(F, 'bom.csv'), csv([['Qty', 'Designator', 'Value', 'Footprint', 'Manufacturer', 'Notes'], ...Object.values(grp).map(g => [g.length, g.map(p => p.ref).join(' '), g[0].val, g[0].fp, g[0].mfr || 'Any', g.map(p => p.desc).join('; ')])]));
+// JLCPCB's format, with part numbers looked up on 2026-12-26
+const LCSC = { 'MDBT50Q-1MV2': 'C5118826', '10uH': 'C76798', '10uF 10V X5R': 'C19702', 'MCP73832T-2ACI/OT': 'C38066', '4.7uF 10V X5R': 'C19666', '10k': 'C25744', 'TYPE-C-31-M-12': 'C165948', 'USBLC6-2SC6': 'C7519', '5.1k': 'C25905', 27: 'C25100', BMI270: 'C2836813', '100nF 16V X7R': 'C1525', 'MAXM86161EFD+T': 'C1530834', '1uF 10V X5R': 'C52923', TMP117AIDRVR: 'C699536', '4.7k': 'C25900', 'DMG2302UK-7': 'C460977', '100k': 'C25741', BAT54WS: 'C124205' };
+writeFileSync(join(F, 'jlcpcb-bom.csv'), csv([['Comment', 'Designator', 'Footprint', 'JLCPCB Part #'], ...Object.values(grp).map(g => { if (!LCSC[g[0].val]) throw Error('no part number for ' + g[0].val); return [g[0].val, g.map(p => p.ref).join(','), g[0].fp, LCSC[g[0].val]]; })]));
 writeFileSync(join(F, 'placement.csv'), csv([['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'], ...real.map(p => [p.ref, f(p.at[0]) + 'mm', f(-p.at[1]) + 'mm', p.side === 'B' ? 'Bottom' : 'Top', p.at[2]])]));
 
 // ---------- previews ----------

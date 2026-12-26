@@ -1,6 +1,6 @@
 Qty,Designator,Value,Footprint,Manufacturer,Notes
 1,U1,MDBT50Q-1MV2,MDBT50Q,Raytac,nRF52840 Bluetooth LE module with antenna
-1,L1,10uH,L0603,Any,REG0 DC/DC inductor
+1,L1,10uH,L0603,TDK,"REG0 DC/DC inductor, must be rated 80 mA or more"
 3,C1 C2 C8,10uF 10V X5R,C0603,Any,VDDH bypass; VDD bypass; VLED bypass
 1,U2,MCP73832T-2ACI/OT,SOT23_5,Microchip,"Li-ion charger, 4.20 V, 100 mA set by R7"
 2,C3 C4,4.7uF 10V X5R,C0603,Any,Charger input; Charger output

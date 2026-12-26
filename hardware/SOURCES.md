@@ -1,28 +1,35 @@
 # Where the hardware facts came from
 
-| Part | Source | What was read |
+| Part | Source | What was checked |
 |---|---|---|
-| MDBT50Q-1MV2 | Raytac spec, version K | Pin table, pad drawing, antenna keep-out, reference circuits |
+| MDBT50Q-1MV2 | Raytac spec, version K | Pin table, pad drawing, antenna keep-out, reference circuits, internal inductor |
+| MAXM86161 | Datasheet 19-100523 Rev 1, land pattern 90-100106 Rev A | Pins, pads, bypassing, every register the firmware writes, FIFO format |
 | BMI270 | Bosch BST-BMI270-DS000-08 | Pin table, land pattern, I²C wiring, bypass capacitors |
 | TMP117 | TI SNOSD82D | Pin table, DRV0006B land pattern (no thermal pad, for better skin contact accuracy) |
 | MCP73832 | Microchip MCP73831 family datasheet | Pinout, charge-current resistor |
+| USBLC6-2SC6, DMG2302UK | ST and Diodes Inc. datasheets | Pinout |
 | USB-C, SOT-23-5 | KiCad footprint library | Pad geometry |
-| **MAXM86161** | **Secondary sources only** | See below |
-| USBLC6-2SC6, DMG2302UK, BAT54WS | Standard package pinouts, **from general knowledge** | Confirm against the datasheets |
+| BAT54WS | Pin 1 = cathode, by KiCad's convention | Check polarity in the assembler's preview |
 
-## Check these before ordering
+## MAXM86161 review, 2026-12-26
 
-Analog Devices' site could not be reached while this was designed, so the MAXM86161 details come from others' work:
+The first design relied on other projects because the maker's site was unreachable. It has since been compared with the maker's own documents, read through the Internet Archive.
 
-- Pin names: a parts database and the schematic of an MIT-licensed smartwatch design. They agree.
-- Pad geometry (0.6 mm pitch, 0.74 × 0.45 mm pads): that project's component library.
-- Registers: two open-source drivers. They agree, but may share an ancestor.
+| Item | Result |
+|---|---|
+| Pin numbers and names, N.C. pins left open | Correct |
+| `LDO_EN` pulled up to the battery | Correct: rated to 6 V, high above 1.1 V |
+| 10 µF on VLED, 1 µF on VREF and VLDO | Correct |
+| I²C address 0x62, part ID 0x36 | Correct |
+| Sample rate, pulse width, range, settling, LED order | Correct |
+| Pads | **Fixed**: 0.66 × 0.40 mm at 1.90 mm, was 0.74 × 0.45 at 1.89 |
+| Photodiode bias (0x15) | **Fixed**: 0x01. The 0x40 used by open-source drivers sets no valid bias |
+| Single-channel bit (0x0D) | **Fixed**: now set, as the datasheet asks |
+| FIFO reading | **Improved**: uses the sensor's tags, so red and infrared cannot swap |
 
-Compare with the [datasheet](https://www.analog.com/en/products/maxm86161.html):
+MAXM86161**A** has the same package, land pattern, pins, address, ID and register layout, so either version should work.
 
-1. Land pattern and pin 1 position, viewed from the correct side.
-2. `LDO_EN` tied to the battery through 10 kΩ (R8).
-3. Bypass values: 10 µF on VLED, 1 µF on VREF, 1 µF on VLDO.
-4. Register settings in [ppg.c](../firmware/src/ppg.c): integration time, LED range, settling, FIFO.
+## Still to measure on a prototype
 
-Also note that the BMI270 needs at least 1.71 V and the board supplies 1.8 V. Measure it on the first prototype.
+- The BMI270 needs at least 1.71 V and the board supplies 1.8 V.
+- The green LED needs roughly 3 V and the sensor's supply is specified from 3.0 V. Check readings with a nearly empty battery.

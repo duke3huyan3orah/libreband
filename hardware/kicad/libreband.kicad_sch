@@ -308,7 +308,7 @@
   (no_connect (at 86.36 96.52) (uuid "9b5bf1d3-040b-5ca6-a173-769ee23a5ee7"))
   (no_connect (at 86.36 99.06) (uuid "662e14af-1e80-5f14-a898-ea1d57849daa"))
   (symbol (lib_id "LibreBand:10uH") (at 71.12 134.62 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7330d70b-84e9-5e17-ae97-f3244fa91f27")
-    (property "Reference" "L1" (at 71.12 130.81 0) (effects (font (size 1.27 1.27)))) (property "Value" "10uH" (at 71.12 138.76 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "LibreBand:L0603" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide)) (property "Datasheet" "" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide)) (property "Description" "REG0 DC/DC inductor" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Reference" "L1" (at 71.12 130.81 0) (effects (font (size 1.27 1.27)))) (property "Value" "10uH" (at 71.12 138.76 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "LibreBand:L0603" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide)) (property "Datasheet" "" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide)) (property "Description" "REG0 DC/DC inductor, must be rated 80 mA or more" (at 71.12 134.62 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid "07b32b52-7aab-5fee-adbc-87a3af5db3bc")) (pin "2" (uuid "3499b0ea-e2d1-513d-a7f9-b36cbfc8ff7e"))
     (instances (project "libreband" (path "/f9b1a36e-dea4-5209-a325-1232f07455c7" (reference "L1") (unit 1)))))
   (global_label "VDD" (shape passive) (at 63.5 134.62 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4a97391c-70ea-5d31-a25a-f635b8b7066f"))

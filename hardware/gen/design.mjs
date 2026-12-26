@@ -32,10 +32,10 @@ function bmi270() {
   return out;
 }
 
-function maxm86161() {
+function maxm86161() { // Maxim land pattern 90-100106
   const out = [];
-  for (let i = 0; i < 7; i++) out.push(r(i + 1, -0.945, -1.8 + 0.6 * i, 0.74, 0.45));
-  for (let i = 0; i < 7; i++) out.push(r(i + 8, 0.945, 1.8 - 0.6 * i, 0.74, 0.45));
+  for (let i = 0; i < 7; i++) out.push(r(i + 1, -0.95, -1.8 + 0.6 * i, 0.66, 0.4));
+  for (let i = 0; i < 7; i++) out.push(r(i + 8, 0.95, 1.8 - 0.6 * i, 0.66, 0.4));
   return out;
 }
 
@@ -82,7 +82,7 @@ const pas = (a, b) => ({ 1: ['~', a], 2: ['~', b] });
 
 export const PARTS = [
   { ref: 'U1', fp: 'MDBT50Q', val: 'MDBT50Q-1MV2', mfr: 'Raytac', at: [7.75, 15.25, 90], pins: U1, desc: 'nRF52840 Bluetooth LE module with antenna', block: 'Radio and processor' },
-  { ref: 'L1', fp: 'L0603', val: '10uH', mpn: 'Any 0603, >=80 mA, +/-20%', at: [17.7, 11.3, 90], pins: pas('VDD', 'DCCH'), desc: 'REG0 DC/DC inductor', block: 'Radio and processor' },
+  { ref: 'L1', fp: 'L0603', val: '10uH', mfr: 'TDK', mpn: 'MLZ1608M100WT000', at: [17.7, 11.3, 90], pins: pas('VDD', 'DCCH'), desc: 'REG0 DC/DC inductor, must be rated 80 mA or more', block: 'Radio and processor' },
   { ref: 'C1', fp: 'C0603', val: '10uF 10V X5R', at: [17.7, 16.9, 0], pins: pas('VBAT', 'GND'), desc: 'VDDH bypass', block: 'Radio and processor' },
   { ref: 'C2', fp: 'C0603', val: '10uF 10V X5R', at: [17.7, 15.3, 0], pins: pas('VDD', 'GND'), desc: 'VDD bypass', block: 'Radio and processor' },
   { ref: 'U2', fp: 'SOT23_5', val: 'MCP73832T-2ACI/OT', mfr: 'Microchip', at: [21.6, 18.7, 180], pins: { 1: ['STAT', 'CHG_N'], 2: ['VSS', 'GND'], 3: ['VBAT', 'VBAT'], 4: ['VDD', 'VBUS'], 5: ['PROG', 'PROG'] }, desc: 'Li-ion charger, 4.20 V, 100 mA set by R7', block: 'USB and charging' },
