@@ -11,7 +11,7 @@ jobs:
       - run: sh firmware/tests/run.sh
   build:
     runs-on: ubuntu-latest
-    env: { SDK: 0.16.8 }
+    env: { SDK: 0.16.8, ZEPHYR_TOOLCHAIN_VARIANT: zephyr }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +19,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq ninja-build device-tree-compiler gperf
-          pip install -q west
+          pip install -q west 'cmake<4'
       - name: Zephyr
         run: |
           west init -l firmware
@@ -31,6 +31,6 @@ jobs:
           base=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$SDK
           curl -fsSL $base/zephyr-sdk-${SDK}_linux-x86_64_minimal.tar.xz | tar xJ -C "$HOME"
           "$HOME/zephyr-sdk-$SDK/setup.sh" -t arm-zephyr-eabi -c
-      - run: west build -b libreband firmware -d build
+      - run: ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-$SDK" west build -b libreband firmware -d build
       - uses: actions/upload-artifact@v4
         with: { name: firmware, path: "build/zephyr/zephyr.hex\nbuild/zephyr/zephyr.elf" }

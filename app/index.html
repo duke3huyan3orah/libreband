@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibreBand</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="description" content="Your health band, your data, no subscription."><meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>LibreBand</strong><nav aria-label="Main"><button data-view="today">Today</button><button data-view="sleep">Sleep</button><button data-view="trends">Trends</button><button data-view="band">Band</button></nav></header>
+<div id="demo" hidden>Simulated data, not yours. <button id="leave">Leave demo</button></div>
+<p id="msg" role="status"></p>
+<main id="view"></main>
+<script type="module" src="js/main.mjs"></script>
+</body>
+</html>
