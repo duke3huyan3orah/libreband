@@ -22,6 +22,8 @@ LibreBand is a screenless band that tracks heart rate, sleep, recovery and strai
 
 ## See it
 
+<p align="center"><a href="https://duke3huyan3orah.github.io/libreband/?demo"><img src="docs/images/demo.gif" width="800" alt="The app in use: today's scores, a heart rate chart, sleep stages and 30-day trends"></a></p>
+
 | Today | Sleep | Trends |
 |:---:|:---:|:---:|
 | <img src="docs/images/app-today.png" width="250" alt="Today view: recovery, strain and sleep scores"> | <img src="docs/images/app-sleep.png" width="250" alt="Sleep view: time asleep, efficiency and stages"> | <img src="docs/images/app-trends.png" width="250" alt="Trends view: 30 days of recovery and strain"> |
