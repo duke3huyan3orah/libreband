@@ -1,0 +1,20 @@
+Qty,Designator,Value,Footprint,Manufacturer,Notes
+1,U1,MDBT50Q-1MV2,MDBT50Q,Raytac,nRF52840 Bluetooth LE module with antenna
+1,L1,10uH,L0603,Any,REG0 DC/DC inductor
+3,C1 C2 C8,10uF 10V X5R,C0603,Any,VDDH bypass; VDD bypass; VLED bypass
+1,U2,MCP73832T-2ACI/OT,SOT23_5,Microchip,"Li-ion charger, 4.20 V, 100 mA set by R7"
+2,C3 C4,4.7uF 10V X5R,C0603,Any,Charger input; Charger output
+2,R7 R8,10k,R0402,Any,Charge current 100 mA (1000 V / R); Enables the sensor internal LDO
+1,J1,TYPE-C-31-M-12,USBC,Korean Hroparts,"USB-C receptacle, 16 pin"
+1,U6,USBLC6-2SC6,SOT23_6,STMicroelectronics,USB ESD protection
+2,R1 R2,5.1k,R0402,Any,USB-C sink pulldown; USB-C sink pulldown
+2,R3 R4,27,R0402,Any,USB series; USB series
+1,U3,BMI270,BMI270,Bosch Sensortec,"6-axis accelerometer and gyroscope, I2C 0x68"
+3,C5 C6 C7,100nF 16V X7R,C0402,Any,BMI270 VDDIO bypass; BMI270 VDD bypass; TMP117 bypass
+1,U4,MAXM86161EFD+T,OLGA14,Analog Devices,"Green, red and IR optical sensor, I2C 0x62"
+2,C9 C10,1uF 10V X5R,C0402,Any,VREF bypass; VLDO bypass
+1,U5,TMP117AIDRVR,WSON6,Texas Instruments,"Skin temperature, +/-0.1 C, I2C 0x48"
+2,R5 R6,4.7k,R0402,Any,I2C pull-up; I2C pull-up
+1,Q1,DMG2302UK-7,SOT23,Diodes Inc.,Vibration motor switch
+1,R9,100k,R0402,Any,Keeps the motor off at reset
+1,D1,BAT54WS,SOD323,Various,Motor flyback clamp

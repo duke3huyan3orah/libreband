@@ -1,0 +1,30 @@
+name: hardware
+on:
+  push: { paths: ['hardware/**', '.github/workflows/hardware.yml', '.github/scripts/**'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  kicad:
+    runs-on: ubuntu-latest
+    container: { image: 'kicad/kicad:9.0', options: --user root }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill zones
+        run: |
+          mkdir -p out/gerbers && cp -r hardware/kicad out/kicad
+          python3 .github/scripts/fill_zones.py hardware/kicad/libreband.kicad_pcb out/kicad/libreband.kicad_pcb
+      - name: Electrical rules check
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt out/kicad/libreband.kicad_sch || { cat out/erc.rpt; exit 1; }
+      - name: Design rules check
+        if: always()
+        run: kicad-cli pcb drc --severity-error --schematic-parity --exit-code-violations -o out/drc.rpt out/kicad/libreband.kicad_pcb || { cat out/drc.rpt; exit 1; }
+      - name: Export
+        if: always()
+        run: |
+          cd out
+          kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts -o gerbers/ kicad/libreband.kicad_pcb
+          kicad-cli pcb export drill -o gerbers/ kicad/libreband.kicad_pcb
+          kicad-cli sch export pdf -o schematic.pdf kicad/libreband.kicad_sch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: hardware, path: out }
