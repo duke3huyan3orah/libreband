@@ -1,2 +1,5 @@
 config BOARD_LIBREBAND
 	select SOC_NRF52840_QIAA
+	# REG0 uses L1 on the board; the REG1 inductor is inside the module (Raytac spec, section 8)
+	select SOC_DCDC_NRF52X
+	select SOC_DCDC_NRF52X_HV

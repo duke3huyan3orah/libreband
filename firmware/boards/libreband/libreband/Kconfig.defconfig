@@ -1,0 +1,6 @@
+if BOARD_LIBREBAND
+
+config BT_CTLR
+	default BT
+
+endif
