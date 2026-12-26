@@ -1,6 +1,7 @@
 name: app
 on:
   push: { paths: ['app/**', 'firmware/algo/algo.h', 'firmware/src/ble.c', '.github/workflows/app.yml'] }
+  pull_request: { paths: ['app/**', 'firmware/algo/algo.h', 'firmware/src/ble.c', '.github/workflows/app.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:

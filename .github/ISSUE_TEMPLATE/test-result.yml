@@ -1,0 +1,15 @@
+name: Test result
+description: You ran it on a dev kit or a real band. Good and bad results both help.
+labels: [test result]
+body:
+  - type: dropdown
+    id: hardware
+    attributes: { label: What did you test on?, options: [Development kit, Rev A board, Printed case only] }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What happened?, description: Include what you compared with, such as a chest strap, and for how long. }
+    validations: { required: true }
+  - type: textarea
+    id: setup
+    attributes: { label: Setup, description: "Sensor boards, firmware commit, browser and phone or computer." }

@@ -1,6 +1,7 @@
 name: hardware
 on:
   push: { paths: ['hardware/**', '.github/workflows/hardware.yml', '.github/scripts/**'] }
+  pull_request: { paths: ['hardware/**', '.github/workflows/hardware.yml', '.github/scripts/**'] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:

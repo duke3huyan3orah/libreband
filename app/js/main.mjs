@@ -74,5 +74,6 @@ function render() {
   const file = document.querySelector('input[type=file]'); if (file) file.onchange = async () => { try { const r = DB.fromCsv(await file.files[0].text()); await DB.putRecords(r); DB.set('demo', false); await load(); say(`Imported ${num(r.length)} minutes.`); } catch (e) { say(e.message, true); } };
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { st.view = b.dataset.view; say(''); render(); scrollTo(0, 0); })); $('leave').addEventListener('click', toggleDemo);
+if (new URLSearchParams(location.search).has('demo')) { DB.set('demo', true); history.replaceState(null, '', location.pathname); } // link straight to simulated data
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.();
 load().catch(e => say(`Could not open local storage: ${e.message}`, true));

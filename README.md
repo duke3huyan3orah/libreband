@@ -1,65 +1,114 @@
-# LibreBand
+<p align="center">
+  <a href="https://duke3huyan3orah.github.io/libreband/?demo"><img src="docs/images/banner.png" alt="LibreBand: the health band you actually own. Exploded view of the band beside its app."></a>
+</p>
 
-An open-source, screenless health band you build and own. No subscription, no account, no cloud: readings go from the band to your browser and stay there.
+<p align="center">
+  <a href="https://github.com/duke3huyan3orah/libreband/actions/workflows/hardware.yml"><img src="https://github.com/duke3huyan3orah/libreband/actions/workflows/hardware.yml/badge.svg" alt="Hardware checks"></a>
+  <a href="https://github.com/duke3huyan3orah/libreband/actions/workflows/firmware.yml"><img src="https://github.com/duke3huyan3orah/libreband/actions/workflows/firmware.yml/badge.svg" alt="Firmware build"></a>
+  <a href="https://github.com/duke3huyan3orah/libreband/actions/workflows/app.yml"><img src="https://github.com/duke3huyan3orah/libreband/actions/workflows/app.yml/badge.svg" alt="App tests"></a>
+</p>
 
-![Exploded view](enclosure/preview/exploded.png)
+<h3 align="center">
+  <a href="https://duke3huyan3orah.github.io/libreband/?demo">Try the live demo</a> ·
+  <a href="docs/DEVKIT.md">Test it on a dev kit</a> ·
+  <a href="docs/BUILD.md">Build one</a> ·
+  <a href="CONTRIBUTING.md">Help out</a>
+</h3>
 
-> **Status: rev A, not yet built.** The design passes KiCad's electrical and design-rule checks, and the health algorithms pass tests on simulated signals. Nobody has assembled a board or worn one yet. Expect to debug a first prototype. Start with the [development-kit test](docs/DEVKIT.md) before ordering boards.
+LibreBand is a screenless band that tracks heart rate, sleep, recovery and strain, like the WHOOP 5.0. The difference: you can build it, repair it, change it, and read every formula behind your scores. Your readings go straight from the band to your browser and stay there.
 
-**Try the app now:** https://duke3huyan3orah.github.io/libreband/ and choose *Try demo data*.
+> [!IMPORTANT]
+> **Rev A is a complete design that nobody has built yet.** The board passes KiCad's checks, the firmware compiles and the algorithms pass tests on simulated signals. No one has worn it. [Be the first to test it](docs/DEVKIT.md), using shop-bought boards and no custom PCB.
+
+## See it
+
+| Today | Sleep | Trends |
+|:---:|:---:|:---:|
+| <img src="docs/images/app-today.png" width="250" alt="Today view: recovery, strain and sleep scores"> | <img src="docs/images/app-sleep.png" width="250" alt="Sleep view: time asleep, efficiency and stages"> | <img src="docs/images/app-trends.png" width="250" alt="Trends view: 30 days of recovery and strain"> |
+
+These use simulated data. [Open the same demo](https://duke3huyan3orah.github.io/libreband/?demo): nothing to install, no sign-up.
 
 ## What it tracks
 
-| | How |
-|---|---|
-| Heart rate, all day | Green light at 50 samples/s, with arm-motion cancellation |
-| Heart rate variability, resting heart rate | Beat-to-beat timing while you are still |
-| Breathing rate | From the way breathing shifts beat timing |
-| Blood oxygen | Red and infrared, every 10 minutes at rest. **Uncalibrated** |
-| Skin temperature | TMP117, a ±0.1 °C sensor |
-| Sleep, naps, estimated stages, need, debt, consistency | Movement and heart rate |
-| Recovery, strain, stress, zones, workouts, calories, VO₂ max | Open formulas in [analytics.mjs](app/js/analytics.mjs) |
-| Unusual readings | Flags changes from your own 30-day baseline |
-| Vibration alarm | On the band, works without the phone |
+- **Heart:** all-day heart rate, resting heart rate and heart rate variability, with arm motion cancelled out
+- **Sleep:** duration, naps, estimated stages, need, debt and consistency
+- **Recovery, strain and stress:** scored against your own baseline
+- **Body:** breathing rate, skin temperature, blood oxygen (uncalibrated)
+- **Activity:** steps, workouts, heart rate zones, calories and estimated VO₂ max
+- **Alerts:** unusual readings, plus a silent vibration alarm
 
-## Compared with WHOOP 5.0
+Every score comes from one readable file: [analytics.mjs](app/js/analytics.mjs).
+
+## How it compares
 
 | | LibreBand rev A | WHOOP 5.0 |
 |---|---|---|
-| Subscription | None | Required |
-| Your raw data | Yours, CSV export, runs offline | Held in WHOOP's cloud |
-| Works with other apps | Standard Bluetooth heart rate | Yes, heart rate broadcast |
-| Optical sampling | 50 per second | 26 per second |
-| Size | 37.8 × 24.8 × 11.8 mm, plus strap loops | 34.7 × 24 × 10.6 mm |
-| Battery | Estimated 1 to 2 weeks, **not measured** | 14+ days |
-| Water | **Not waterproof** | Waterproof |
-| Accuracy | **Not validated on people** | Validated and tuned on large datasets |
-| iPhone | Through the third-party Bluefy browser | Native app |
+| Subscription | **None** | Required |
+| Your data | **On your device, CSV export** | In WHOOP's cloud |
+| Hardware, firmware and formulas | **Open** | Closed |
+| Heart rate in other apps | Yes, standard Bluetooth | Yes |
+| Size | 37.8 × 24.8 × 11.8 mm, plus strap loops | **34.7 × 24 × 10.6 mm** |
+| Battery | Estimated 1 to 2 weeks, not measured | **14+ days** |
+| Accuracy | Not yet tested on people | **Established product** |
+| Water | Not waterproof | **Waterproof** |
+| iPhone | Through the third-party Bluefy browser | **Native app** |
 
-It wins on ownership, cost over time and openness. It does not beat WHOOP on accuracy, sealing or polish today. ECG and blood pressure (WHOOP MG only) are not included.
+ECG and blood pressure, found on the WHOOP MG, are not included. WHOOP figures are from its public materials, December 2026.
 
-## Repository
+## Inside
 
-| Folder | Contents |
+<img src="hardware/preview/pcb-top.svg" width="49%" alt="Top of the circuit board"> <img src="hardware/preview/pcb-bottom.svg" width="49%" alt="Bottom of the circuit board, which faces the skin">
+
+| Job | Part |
 |---|---|
-| [hardware](hardware) | KiCad schematic and PCB, [schematic PDF](hardware/schematic.pdf), [Gerbers](hardware/fabrication/gerbers), [parts list](hardware/fabrication/bom.csv), placement file |
-| [enclosure](enclosure) | Printable [base](enclosure/stl/base.stl) and [lid](enclosure/stl/lid.stl), with the parametric source |
-| [firmware](firmware) | Zephyr firmware and portable health algorithms |
-| [app](app) | Web app: Bluetooth sync, analytics, charts |
-| [docs](docs) | [Development-kit test](docs/DEVKIT.md), [ordering](docs/ORDER.md), [build guide](docs/BUILD.md), [Bluetooth protocol](docs/PROTOCOL.md) |
+| Processor and Bluetooth | Nordic nRF52840 (Raytac MDBT50Q) |
+| Heart rate and blood oxygen | Analog Devices MAXM86161 |
+| Motion | Bosch BMI270 |
+| Skin temperature | TI TMP117, ±0.1 °C |
+| Power | 200 mAh Li-po, USB-C charging |
 
-## Run the checks
+34 × 21 mm, four layers. The board is [generated from code](hardware/gen/design.mjs), then checked by KiCad on every change.
+
+## Start here
+
+| I want to… | Go to |
+|---|---|
+| Look around the app | [Live demo](https://duke3huyan3orah.github.io/libreband/?demo) |
+| Test the sensing on shop-bought boards | [Dev-kit guide](docs/DEVKIT.md) |
+| Order the PCB | [Ordering guide](docs/ORDER.md) |
+| Assemble and flash a band | [Build guide](docs/BUILD.md) |
+| Read the circuit | [Schematic PDF](hardware/schematic.pdf), [KiCad files](hardware/kicad), [part sources](hardware/SOURCES.md) |
+| Print the case | [Base](enclosure/stl/base.stl), [lid](enclosure/stl/lid.stl) |
+| Write my own app | [Bluetooth protocol](docs/PROTOCOL.md) |
+
+## Roadmap
+
+- [x] Schematic, PCB, case, firmware and app
+- [x] Heart sensor design checked against its datasheet
+- [x] Firmware for a shop-bought development kit
+- [ ] First heart rate from a real person
+- [ ] First assembled rev A board
+- [ ] Measured battery life
+- [ ] Accuracy compared with a chest strap
+- [ ] Sealed, water-resistant case
+
+The next four need people with a soldering iron, a dev kit or a chest strap. **[Pick an open task](https://github.com/duke3huyan3orah/libreband/issues)**, or star the repo to follow the first build.
+
+<details>
+<summary><b>Run the checks yourself</b></summary>
 
 ```sh
 node hardware/gen/check.mjs                      # board: clearances, connectivity, schematic match
 node --test hardware/gen/check.test.mjs          # proves the checker catches planted faults
 cd enclosure && npm install && npm run build     # case: fit against every component
-sh firmware/tests/run.sh                         # algorithms and flash log (needs a C compiler)
+sh firmware/tests/run.sh                         # algorithms, flash log, sensor data (needs a C compiler)
 node --test app/tests/app.test.mjs               # analytics and protocol
 node app/serve.mjs                               # app at http://localhost:8080
 ```
 
-`node hardware/gen/build.mjs` regenerates the board from [design.mjs](hardware/gen/design.mjs), and overwrites edits made in KiCad.
+`node hardware/gen/build.mjs` regenerates the board, and overwrites edits made in KiCad.
+
+</details>
 
 ## Not a medical device
 
@@ -67,4 +116,4 @@ LibreBand gives wellness estimates. Do not use it to diagnose, treat or rule out
 
 ## Licence
 
-Hardware and enclosure: CERN-OHL-S-2.0. Software: Apache-2.0. Not affiliated with WHOOP, whose name is a trademark of its owner and is used here only for comparison. No WHOOP design files or code were used.
+Hardware and case: [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt). Software: [Apache-2.0](LICENSES/Apache-2.0.txt). Not affiliated with WHOOP, whose name is a trademark of its owner and is used here only for comparison. No WHOOP design files or code were used.
