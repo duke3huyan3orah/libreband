@@ -84,6 +84,38 @@ static float period(const float *x, int n, uint32_t head, int lo, int hi, float 
 	return 0;
 }
 
+/* Removes the part of the PPG window that follows arm movement (least squares on the
+ * accelerometer signal and a copy delayed by a quarter of the step period). */
+static const float *cancel_motion(const struct lb_algo *a, float step_period)
+{
+	static float w[PPG_WIN];
+	uint32_t ph = a->ppg_n % PPG_WIN, ah = a->acc_n % ACC_WIN;
+	int q = (int)lroundf(step_period / 4);
+	float s11 = 1e-9f, s22 = 1e-9f, s12 = 0, b1 = 0, b2 = 0;
+
+	for (int pass = 0; pass < 2; pass++) {
+		float det = s11 * s22 - s12 * s12, k1 = (b1 * s22 - b2 * s12) / det, k2 = (b2 * s11 - b1 * s12) / det;
+
+		for (int i = 0; i < PPG_WIN; i++) {
+			float y = a->ppg[(ph + i) % PPG_WIN], r1 = 0, r2 = 0;
+
+			if (i / 2 >= q) { /* two PPG samples per accelerometer sample */
+				float u = (i & 1) * 0.5f;
+				int j = i / 2, j1 = j + 1 < ACC_WIN ? j + 1 : j;
+
+				r1 = (1 - u) * a->acc[(ah + j) % ACC_WIN] + u * a->acc[(ah + j1) % ACC_WIN];
+				r2 = (1 - u) * a->acc[(ah + j - q) % ACC_WIN] + u * a->acc[(ah + j1 - q) % ACC_WIN];
+			}
+			if (pass) {
+				w[i] = y - k1 * r1 - k2 * r2;
+			} else {
+				s11 += r1 * r1; s22 += r2 * r2; s12 += r1 * r2; b1 += y * r1; b2 += y * r2;
+			}
+		}
+	}
+	return w;
+}
+
 static void update_hr(struct lb_algo *a)
 {
 	enum { LO = 13, HI = 100 }; /* 230 to 30 bpm */
@@ -96,36 +128,41 @@ static void update_hr(struct lb_algo *a)
 	if (a->ppg_n < PPG_WIN) {
 		return;
 	}
-	p = period(a->ppg, PPG_WIN, a->ppg_n % PPG_WIN, LO, HI, 0.5f, rs);
+	float c = 0;
+
+	if (a->motion_1s > 0.03f && a->acc_n >= ACC_WIN) {
+		c = period(a->acc, ACC_WIN, a->acc_n % ACC_WIN, 7, 50, 0.5f, ra);
+	}
+	if (c > 0) {
+		p = period(cancel_motion(a, c), PPG_WIN, 0, LO, HI, 0.5f, rs);
+	} else {
+		p = period(a->ppg, PPG_WIN, a->ppg_n % PPG_WIN, LO, HI, 0.5f, rs);
+	}
 	if (p <= 0) {
 		return;
 	}
 	bpm = 60.0f * PPG_HZ / p;
 
-	/* Arm swing can masquerade as a pulse. If both share a rhythm, look near the last HR. */
-	if (a->motion_1s > 0.05f && a->acc_n >= ACC_WIN && a->hr > 0 && a->hr_age < 60) {
-		float c = period(a->acc, ACC_WIN, a->acc_n % ACC_WIN, 7, 50, 0.5f, ra);
+	/* If what remains still matches the step rhythm, look near the last heart rate. */
+	if (c > 0 && a->hr > 0 && a->hr_age < 60) {
+		float cad = 60.0f * ACC_HZ / c;
 
-		if (c > 0) {
-			float cad = 60.0f * ACC_HZ / c;
+		if ((fabsf(bpm - cad) < 0.05f * cad || fabsf(bpm - 2 * cad) < 0.05f * bpm) &&
+		    fabsf(bpm - a->hr) > 0.08f * a->hr) {
+			int c0 = (int)(60.0f * PPG_HZ / a->hr), bl = 0;
+			float br = 0.3f;
 
-			if ((fabsf(bpm - cad) < 0.05f * cad || fabsf(bpm - 2 * cad) < 0.05f * bpm) &&
-			    fabsf(bpm - a->hr) > 0.08f * a->hr) {
-				int c0 = (int)(60.0f * PPG_HZ / a->hr), bl = 0;
-				float br = 0.3f;
-
-				for (int l = (int)(c0 * 0.85f); l <= (int)(c0 * 1.15f); l++) {
-					if (l > LO && l < HI && rs[l - LO + 1] > br &&
-					    rs[l - LO + 1] >= rs[l - LO] && rs[l - LO + 1] >= rs[l - LO + 2]) {
-						br = rs[l - LO + 1];
-						bl = l;
-					}
+			for (int l = (int)(c0 * 0.85f); l <= (int)(c0 * 1.15f); l++) {
+				if (l > LO && l < HI && rs[l - LO + 1] > br &&
+				    rs[l - LO + 1] >= rs[l - LO] && rs[l - LO + 1] >= rs[l - LO + 2]) {
+					br = rs[l - LO + 1];
+					bl = l;
 				}
-				if (!bl) {
-					return; /* hold rather than report the step rate */
-				}
-				bpm = 60.0f * PPG_HZ / bl;
 			}
+			if (!bl) {
+				return; /* hold rather than report the step rate */
+			}
+			bpm = 60.0f * PPG_HZ / bl;
 		}
 	}
 	if (a->hr <= 0 || a->hr_age > 10) {
