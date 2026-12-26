@@ -1,0 +1,7 @@
+{
+  "name": "libreband-enclosure",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "manifold-3d": "^3.0.0" }
+}

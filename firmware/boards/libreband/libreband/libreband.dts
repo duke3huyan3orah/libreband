@@ -1,0 +1,80 @@
+/* LibreBand rev A. Pins match hardware/gen/design.mjs. SPDX-License-Identifier: Apache-2.0 */
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+
+/ {
+	model = "LibreBand rev A";
+	compatible = "libreband,libreband";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &app_partition;
+	};
+
+	zephyr,user {
+		motor-gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+		charging-gpios = <&gpio0 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		io-channels = <&adc 0>;
+	};
+};
+
+&reg0 { status = "okay"; }; /* battery to 1.8 V buck converter, inductor L1 */
+&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_DCDC>; };
+&uicr { gpio-as-nreset; };
+&gpiote { status = "okay"; };
+&gpio0 { status = "okay"; };
+&gpio1 { status = "okay"; };
+
+&pinctrl {
+	i2c0_default: i2c0_default {
+		group1 { psels = <NRF_PSEL(TWIM_SDA, 0, 24)>, <NRF_PSEL(TWIM_SCL, 0, 25)>; };
+	};
+	i2c0_sleep: i2c0_sleep {
+		group1 { psels = <NRF_PSEL(TWIM_SDA, 0, 24)>, <NRF_PSEL(TWIM_SCL, 0, 25)>; low-power-enable; };
+	};
+};
+
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	zephyr,concat-buf-size = <320>;
+	zephyr,flash-buf-max-size = <320>;
+
+	imu: bmi270@68 {
+		compatible = "bosch,bmi270";
+		reg = <0x68>;
+	};
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@0 { /* battery on VDDH, divided by 5 inside the chip */
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_2";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
+		zephyr,input-positive = <NRF_SAADC_VDDHDIV5>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		app_partition: partition@0 { label = "app"; reg = <0x0 0x80000>; };
+		log_partition: partition@80000 { label = "log"; reg = <0x80000 0x78000>; }; /* 17 days */
+		storage_partition: partition@f8000 { label = "storage"; reg = <0xf8000 0x8000>; };
+	};
+};

@@ -1,0 +1,21 @@
+name: firmware
+on:
+  push: { paths: ['firmware/**', '.github/workflows/firmware.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  algorithms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh firmware/tests/run.sh
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: band }
+      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with: { app-path: band/firmware, toolchains: arm-zephyr-eabi, sdk-version: 0.16.8 }
+      - run: west build -b libreband band/firmware -d build
+      - uses: actions/upload-artifact@v4
+        with: { name: firmware, path: "build/zephyr/zephyr.hex\nbuild/zephyr/zephyr.elf" }

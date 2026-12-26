@@ -138,7 +138,7 @@ const svg = side => { const L = side === 'B' ? 1 : 0, mx = x => side === 'B' ? W
   R.vias.forEach(v => o.push(`<circle cx="${f(mx(v.x))}" cy="${f(v.y)}" r=".225" fill="#cbd5e1"/><circle cx="${f(mx(v.x))}" cy="${f(v.y)}" r=".1" fill="#14532d"/>`));
   PARTS.filter(p => (p.side || 'F') === side).forEach(p => { const s = p.at[2] % 180 ? 1 : 0, b = FP[p.fp].body, w = b[s], h = b[1 - s], z = Math.min(1.1, Math.max(0.55, w / 4));
     if (!FP[p.fp].bare) o.push(`<rect x="${f(mx(p.at[0]) - w / 2)}" y="${f(p.at[1] - h / 2)}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width=".08"/>`);
-    o.push(`<text x="${f(mx(p.at[0]))}" y="${f(p.at[1] + z / 3)}" font-size="${z}" text-anchor="middle" fill="#fff" stroke="#14532d" stroke-width=".12" paint-order="stroke">${p.ref}</text>`); });
+    o.push(`<text x="${f(mx(p.at[0]))}" y="${f(p.at[1] + z / 3)}" font-size="${z}" text-anchor="middle" fill="#fff">${p.ref}</text>`); });
   return o.join('\n') + '\n</svg>\n'; };
 writeFileSync(join(HW, 'preview', 'pcb-top.svg'), svg('F')); writeFileSync(join(HW, 'preview', 'pcb-bottom.svg'), svg('B'));
 console.log(`${PARTS.length} parts, ${nets.length} nets, ${R.segs.length} segments, ${R.vias.length} vias`);
