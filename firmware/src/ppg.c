@@ -1,7 +1,7 @@
 /* MAXM86161 driver. Checked against the datasheet, 19-100523 Rev 1; see hardware/SOURCES.md.
  * SPDX-License-Identifier: Apache-2.0 */
 #include "ppg.h"
-#include "fifo.h"
+#include "../algo/fifo.h"
 #include <errno.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/kernel.h>
