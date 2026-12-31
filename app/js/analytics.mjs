@@ -80,7 +80,7 @@ export function workouts(recs, rest, max) {
   const out = []; let cur = null;
   const hot = r => r.hr && r.flags & WORN && hrr(r.hr, rest, max) >= 0.45;
   for (const r of recs) if (hot(r)) { if (cur && r.time - cur.last <= 5 * 60) cur.last = r.time; else out.push(cur = { start: r.time, last: r.time }); }
-  return out.filter(w => w.last - w.start >= 10 * 60).map(w => { const x = recs.filter(r => r.time >= w.start && r.time <= w.last), h = x.filter(r => r.hr).map(r => r.hr); return { start: w.start, end: w.last + 60, avgHr: mean(h), maxHr: Math.max(...x.map(r => r.hrMax || r.hr)), steps: x.reduce((s, r) => s + r.steps, 0), strain: strainOf(trimp(x, rest, max)) }; });
+  return out.filter(w => w.last - w.start >= 10 * 60).map(w => { const x = recs.filter(r => r.time >= w.start && r.time <= w.last), h = x.filter(r => r.hr).map(r => r.hr); return { start: w.start, end: w.last + 60, avgHr: mean(h), maxHr: Math.max(...x.map(r => r.hrMax || r.hr || 0)), steps: x.reduce((s, r) => s + r.steps, 0), strain: strainOf(trimp(x, rest, max)) }; });
 }
 
 /** 0 to 3 per 15 minutes, only while still, so exercise is not mistaken for stress. */
