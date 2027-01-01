@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import * as A from '../js/analytics.mjs'; import * as P from '../js/protocol.mjs'; import { demoRecords } from '../js/demo.mjs'; import { toCsv, fromCsv } from '../js/db.mjs'; import { fixTimes } from '../js/band.mjs';
+import * as A from '../js/analytics.mjs'; import * as P from '../js/protocol.mjs'; import { demoRecords } from '../js/demo.mjs'; import { toCsv, fromCsv, toSummaryCsv, summaryFields } from '../js/db.mjs'; import { fixTimes } from '../js/band.mjs';
 const END = Date.UTC(2026, 5, 30, 20) / 1000, near = (a, b, t, m) => assert.ok(Math.abs(a - b) <= t, `${m}: ${a} vs ${b} ±${t}`);
 const recs = demoRecords(24, END, 0), days = A.summarize(recs, A.defaultProfile, () => 0);
 
@@ -32,3 +32,11 @@ test('minutes logged before the clock was set are recovered, older boots dropped
 });
 test('a year of data is summarised quickly', () => { const y = demoRecords(365, END, 0), t = performance.now(); assert.equal(A.summarize(y, A.defaultProfile, () => 0).length, 366); const ms = performance.now() - t; assert.ok(ms < 15000, `${ms} ms`); console.log(`year summary: ${Math.round(ms)} ms`); });
 test('a minute without a heart rate does not blank the workout peak', () => { const t0 = 1700000000, recs = []; for (let i = 0; i < 15; i++) recs.push({ time: t0 + i * 60, hr: 150, hrMax: 155, flags: A.WORN, steps: 0 }); recs.push({ time: t0 + 15 * 60, flags: A.WORN, steps: 0 }); recs.push({ time: t0 + 16 * 60, hr: 152, hrMax: 158, flags: A.WORN, steps: 0 }); const [w] = A.workouts(recs, 60, 190); assert.equal(w.maxHr, 158); });
+test('daily summary CSV has one row per day and opens in a spreadsheet', () => {
+  const days = A.summarize(demoRecords(14, END, 0), A.defaultProfile, () => 0), csv = toSummaryCsv(days), lines = csv.trim().split('\n'), head = lines[0].split(',');
+  assert.equal(lines[0], summaryFields.join(',')); assert.equal(lines.length, days.length + 1);
+  for (const l of lines.slice(1)) { const c = l.split(','); assert.equal(c.length, head.length); assert.match(c[0], /^\d{4}-\d{2}-\d{2}$/); for (const v of c.slice(1)) assert.ok(v === '' || Number.isFinite(Number(v)), `${v} on ${c[0]}`); }
+  const row = Object.fromEntries(lines[1].split(',').map((v, i) => [head[i], v])), d = days[0];
+  assert.equal(row.date, d.key); assert.equal(Number(row.steps), d.steps);
+  if (d.sleep) assert.equal(Number(row.sleep_hours), +(d.sleep.asleep / 60).toFixed(2));
+});
